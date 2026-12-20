@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shadow-ai-scan"
+version = "0.1.0"
+description = "Fast zero-dependency repository scanner that inventories unsanctioned LLM APIs, Hugging Face models, MCP servers, and leaked keys."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [{name = "Rashid", email = "metopq@users.noreply.github.com"}]
+keywords = ["shadow-ai", "security", "sarif", "llm", "mcp", "huggingface", "devsecops", "python"]
+dependencies = []
+
+[project.scripts]
+shadow-ai-scan = "shadow_ai_scan.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["shadow_ai_scan*"]
