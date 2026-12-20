@@ -1,0 +1,38 @@
+name: "Shadow AI Scan"
+description: "Zero-dependency scanner for unsanctioned AI providers, MCP configs, and leaked LLM API keys with SARIF 2.1.0 and Markdown output."
+author: "Rashid (metopq)"
+branding:
+  icon: "search"
+  color: "orange"
+inputs:
+  path:
+    description: "Directory path to scan."
+    required: false
+    default: "."
+  allow:
+    description: "Comma-separated list of sanctioned provider IDs."
+    required: false
+    default: ""
+  format:
+    description: "Output format: markdown, json, or sarif."
+    required: false
+    default: "markdown"
+runs:
+  using: "composite"
+  steps:
+    - name: Run shadow-ai-scan
+      shell: bash
+      env:
+        PYTHONPATH: "${{ github.action_path }}"
+      run: |
+        ARGS=("${{ inputs.path }}" --format "${{ inputs.format }}")
+        if [ -n "${{ inputs.allow }}" ]; then
+          IFS=',' read -ra PROVIDERS <<< "${{ inputs.allow }}"
+          for p in "${PROVIDERS[@]}"; do
+            TRIMMED="$(echo "$p" | xargs)"
+            if [ -n "$TRIMMED" ]; then
+              ARGS+=(--allow "$TRIMMED")
+            fi
+          done
+        fi
+        python3 -m shadow_ai_scan.cli "${ARGS[@]}"
